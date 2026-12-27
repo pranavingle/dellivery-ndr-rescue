@@ -75,6 +75,7 @@ async function writeToTms(conv, type, pending, { tms }) {
 async function optOut(conv, ctx, out) {
   conv.state = 'OPTED_OUT';
   conv.pending = null;
+  delete conv.failedWrite; // an opted-out customer's unfinished booking is not retried
   conv.outcome = conv.outcome || 'opt_out';
   conv.resolvedAt = conv.resolvedAt || new Date().toISOString();
   await ctx.store.put('optout', `${conv.tenant}:${conv.phoneHash}`, { at: new Date().toISOString() });
@@ -104,11 +105,15 @@ async function execute(conv, ctx, out) {
     conv.state = 'OPEN';
     return say(conv, out, 'badDay', { dates: openDates(ctx.now) });
   }
+  let step = p.type; // which write we are on, so a retry resumes at the right one
   try {
     const result = await writeToTms(conv, p.type, p, ctx);
     if (p.type === 'address') {
       conv.address = { line1: p.line1, landmark: p.landmark, city: conv.city, pincode: p.pincode };
-      if (p.date && p.slot) await writeToTms(conv, 'reattempt', p, ctx);
+      if (p.date && p.slot) {
+        step = 'reattempt';
+        await writeToTms(conv, step, p, ctx);
+      }
     }
     conv.state = 'RESOLVED';
     conv.pending = null;
@@ -137,7 +142,7 @@ async function execute(conv, ctx, out) {
       conv.state = 'OPTED_OUT';
       return say(conv, out, 'optOut');
     }
-    conv.failedWrite = { type: p.type, pending: p }; // retried by the background tick
+    conv.failedWrite = { type: step, outcome: p.type, pending: p }; // retried by the background tick
     handoff(conv, out, 'TMS write failed', 'writeFailed');
   }
   return undefined;

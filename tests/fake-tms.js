@@ -14,6 +14,7 @@ function createFakeTms({ now = () => new Date(), badPincodes = ['999999'] } = {}
     writes: [], // writes that really changed something
     failNext: 0, // next N requests answer 500 without doing anything
     loseNext: 0, // next N writes succeed but answer 500
+    failAction: null, // this write action answers 500 until cleared
 
     addNdr(ndr) {
       ndrs.set(ndr.awb, ndr);
@@ -56,6 +57,8 @@ function createFakeTms({ now = () => new Date(), badPincodes = ['999999'] } = {}
 
       const key = headers['Idempotency-Key'];
       if (key && seenKeys.has(key)) return respond(200, seenKeys.get(key)); // duplicate: ignored
+
+      if (action === tms.failAction) return fail(500, 'FLAKY');
 
       if (action === 'reattempt') {
         const first = today(now());

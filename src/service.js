@@ -176,14 +176,19 @@ function createService({ store, fetchImpl = fetch, llm, now = () => new Date(), 
           try {
             await writeToTms(conv, conv.failedWrite.type, conv.failedWrite.pending, await contextFor(conv));
             if (conv.failedWrite.type !== 'optout') {
-              conv.outcome = conv.failedWrite.type;
+              conv.outcome = conv.failedWrite.outcome;
               conv.state = 'RESOLVED';
               conv.resolvedAt = now().toISOString();
             }
             delete conv.failedWrite;
             done.retried += 1;
           } catch (error) {
-            event(conv, 'TMS_WRITE_FAILED', 'retry');
+            event(conv, 'TMS_WRITE_FAILED', `retry: ${error.code || error.status}`);
+            // The TMS rejected it (for example the date has passed): retrying cannot help.
+            if (error.status >= 400 && error.status < 500 && error.status !== 429) {
+              delete conv.failedWrite;
+              conv.state = 'HANDOFF';
+            }
           }
         } else if (conv.state === 'OPEN' && !conv.lastCustomerAt) {
           if (!conv.reminderSent) {

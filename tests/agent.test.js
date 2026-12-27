@@ -124,3 +124,30 @@ test('Tamil and Hindi customers get replies in their script', async () => {
   assert.match(await (await start()).say('நாளை மாலை வாருங்கள்'), /[\u0B80-\u0BFF]/);
   assert.match(await (await start()).say('कल शाम को भेज दीजिए'), /[\u0900-\u097F]/);
 });
+
+test('if the booking after an address update fails, the booking itself is retried', async () => {
+  const { tms, service, start } = setup();
+  const chat = await start({ reason_code: 'ADDRESS_ISSUE' });
+  await chat.say('tomorrow evening');
+  await chat.say('Flat 3, Green Park, near SBI ATM, 411021');
+  tms.failAction = 'reattempt';
+  assert.match(await chat.say('yes'), /not responding/);
+  tms.failAction = null;
+  await service.tick();
+  assert.deepStrictEqual(writes(tms, chat.ndr.awb).map((w) => w.action), ['address', 'reattempt']);
+  assert.strictEqual((await chat.conv()).outcome, 'address');
+});
+
+test('a retry the TMS rejects is dropped, not repeated forever', async () => {
+  const { tms, service, start, clock } = setup();
+  const chat = await start();
+  await chat.say('tomorrow evening');
+  tms.failNext = 20;
+  await chat.say('yes');
+  tms.failNext = 0;
+  clock.value = new Date(clock.value.getTime() + 5 * 86400000); // the chosen date is now past
+  await service.tick();
+  const conv = await chat.conv();
+  assert.strictEqual(conv.failedWrite, undefined);
+  assert.strictEqual(conv.state, 'HANDOFF');
+});

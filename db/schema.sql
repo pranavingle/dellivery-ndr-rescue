@@ -89,3 +89,8 @@ begin
 end $$;
 
 revoke all on function ndr_check(text) from public, anon, authenticated;
+
+-- The server calls these with the public (anon) key; each one still checks APP_SECRET.
+grant usage on schema public to anon;
+grant execute on function ndr_get(text, text, text), ndr_put(text, text, text, jsonb), ndr_list(text, text, int),
+  ndr_lock(text, text, int), ndr_unlock(text, text), ndr_rate_take(text, text, int, int) to anon;

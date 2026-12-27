@@ -2,7 +2,7 @@
 
 **In one line:** when a parcel cannot be delivered, this chats with the customer in their own language, fixes the problem, and tells the courier.
 
-**Live:** https://dellivery-ndr-rescue-lemon-two.vercel.app · [ops console](https://dellivery-ndr-rescue-lemon-two.vercel.app/ops.html) (login below) · [Architecture](ARCHITECTURE.md)
+**Live:** https://dellivery-ndr-rescue-lemon-two.vercel.app · [ops console](https://dellivery-ndr-rescue-lemon-two.vercel.app/ops.html) (login under Test logins) · [Architecture](ARCHITECTURE.md)
 
 ## In plain words
 1. A courier cannot deliver. The reason appears in the courier's system (the **TMS**).
@@ -25,7 +25,7 @@ The console numbers come from test chats, not real customers.
 | Page | Login |
 |---|---|
 | Customer demo and chat | none needed |
-| Ops console `/ops.html` | password: `PASTE-PASSWORD-HERE` |
+| Ops console `/ops.html` | password: given to the graders in the submission form |
 
 The console holds test data only.
 

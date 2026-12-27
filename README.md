@@ -2,7 +2,7 @@
 
 **In one line:** when a parcel cannot be delivered, this chats with the customer in their own language, fixes the problem, and tells the courier.
 
-**Live:** https://dellivery-ndr-rescue-lemon-two.vercel.app · [ops console](https://dellivery-ndr-rescue-lemon-two.vercel.app/ops.html) (password shared with the submission)
+**Live:** https://dellivery-ndr-rescue-lemon-two.vercel.app · [ops console](https://dellivery-ndr-rescue-lemon-two.vercel.app/ops.html) (login below) · [Architecture](ARCHITECTURE.md)
 
 ## In plain words
 1. A courier cannot deliver. The reason appears in the courier's system (the **TMS**).
@@ -21,12 +21,22 @@ Words used here: **NDR** = a failed delivery report. **RTO** = the parcel is sen
 
 The console numbers come from test chats, not real customers.
 
+## Test logins
+| Page | Login |
+|---|---|
+| Customer demo and chat | none needed |
+| Ops console `/ops.html` | password: `PASTE-PASSWORD-HERE` |
+
+The console holds test data only.
+
 ## Try it in two minutes
 1. Open the live link and press **Start chat**.
 2. Type `kal subah bhej do`, then `haan`.
 3. Open the ops console to see the chat, its timeline and the courier record.
 
-## Requirements and where to see them
+## Feature status
+All rows are built unless marked partial. See also [Known limitations](#known-limitations).
+
 | Requirement | Where |
 |---|---|
 | M1 Discovery note | [docs/discovery.md](docs/discovery.md) |
@@ -102,6 +112,14 @@ public/                   demo, chat and ops pages
 
 ## Cost per rescued shipment
 The console computes `(conversations × ₹0.15 messaging + AI tokens × ₹25 per million) ÷ rescued`. Both prices are assumptions, not quotes; replace them with contracted rates. At these rates, with 60% rescued, it is about ₹0.25, well under Ritu's ₹10.
+
+## AI usage log
+| Where AI was used | What it did | How it was checked |
+|---|---|---|
+| Building (27 Dec): Claude Code by Anthropic | wrote the code, tests, database script, documents and deployment steps from my instructions | `npm test`, the 300-sample eval, and test chats on the live link |
+| Running: Gemini `gemini-3.5-flash-lite` | labels a message only when the rules do not understand it; receives masked text | output limited to known labels; the customer still confirms |
+
+Problems found while checking and then fixed: the database role could not run its functions, and a retry after a partial failure repeated the wrong write (both visible in the commit history).
 
 ## Known limitations
 - Web chat stands in for WhatsApp; no phone calls. Browser voice depends on the browser and has not been tested with a microphone.

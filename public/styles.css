@@ -41,3 +41,11 @@ tbody tr:hover, tbody tr.selected { background: #e8f4f1; }
 .badge.OPTED_OUT, .badge.CLOSED { background: #f8d7da; }
 .chatbox { background: #ece5dd; border-radius: 8px; padding: 8px; max-height: 34vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
 ul.timeline { padding-left: 18px; font-size: 13px; max-height: 20vh; overflow: auto; }
+
+/* Home page steps, voice bar, console help */
+.steps { padding-left: 20px; margin: 0; }
+.steps li { margin-bottom: 6px; }
+.voicebar { display: flex; gap: 12px; flex-wrap: wrap; justify-content: space-between; padding: 4px 12px; font-size: 13px; background: #fff; }
+.voicebar:not(:has(label:not([hidden]))) { display: none; }
+.voicebar select { padding: 2px 6px; }
+.help { padding: 0 12px; }

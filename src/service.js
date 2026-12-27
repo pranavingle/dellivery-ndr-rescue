@@ -16,7 +16,7 @@ class HttpError extends Error {
 
 const RESCUED = ['reattempt', 'address', 'prepaid'];
 // Assumed prices, shown in the console so finance can change them.
-const COST = { messagePerConversationInr: 0.15, llmPerMillionTokensInr: 25 };
+const COST = { messagePerConversationInr: 0.15, llmPerMillionTokensInr: 60 };
 
 function createService({ store, fetchImpl = fetch, llm, now = () => new Date(), tmsOptions = {}, settings = config }) {
   const ai = llm !== undefined ? llm : createLlm({ apiKey: settings.geminiApiKey, model: settings.llmModel });
@@ -137,6 +137,23 @@ function createService({ store, fetchImpl = fetch, llm, now = () => new Date(), 
     return { started, total, nextPage: next };
   }
 
+  // Automatic polling: pick up failures from the last hour only. New ones are added at the
+  // end of the feed, so read the last two pages. Older backlog is started by ops ("Poll TMS").
+  async function pollRecent({ apiKey, max = 3, minutes = 60 }) {
+    const tms = tmsFor(apiKey);
+    const lastPage = Math.max(1, Math.ceil((await tms.listNdrPage(1, 50)).total / 50));
+    let started = 0;
+    for (let page = lastPage; page >= Math.max(1, lastPage - 1) && started < max; page -= 1) {
+      const { data } = await tms.listNdrPage(page, 50);
+      for (const ndr of [...data].reverse()) {
+        if (started >= max) break;
+        if (now() - new Date(ndr.attempted_at) > minutes * 60000) continue;
+        if (await startOnce({ ndr, apiKey, source: 'poll' })) started += 1;
+      }
+    }
+    return { started };
+  }
+
   const incoming = (id, text) => withLock(id, async (conv) => handleMessage(conv, text, await contextFor(conv)));
 
   // ---- Ops actions ----
@@ -249,7 +266,7 @@ function createService({ store, fetchImpl = fetch, llm, now = () => new Date(), 
   }
 
   return {
-    start, startByAwb, startOnce, syncNdrs, incoming, takeover, release, opsSend,
+    start, startByAwb, startOnce, syncNdrs, pollRecent, incoming, takeover, release, opsSend,
     tick, list, metrics, load, view, tmsFor, tmsOf,
   };
 }

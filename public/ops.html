@@ -19,18 +19,19 @@
   <div id="app" hidden>
     <section id="metrics" class="metrics" aria-label="Metrics"></section>
     <p id="notice" class="muted" role="status" style="padding:0 12px"></p>
+    <p class="muted help">Click a row to read the chat. "Take over" lets you reply yourself; "Give back to agent" hands it back. AWB means tracking number.</p>
     <div class="layout">
       <section class="card">
         <form id="filters" class="row">
-          <select name="state" aria-label="State">
-            <option value="">All states</option>
-            <option>OPEN</option><option>CONFIRMING</option><option>RESOLVED</option><option>HANDOFF</option>
-            <option>HUMAN</option><option>CLOSED</option><option>OPTED_OUT</option>
+          <select name="state" aria-label="Status">
+            <option value="">All statuses</option>
+            <option value="OPEN">Waiting for customer</option><option value="CONFIRMING">Waiting for yes</option><option value="RESOLVED">Done</option><option value="HANDOFF">Needs a person</option>
+            <option value="HUMAN">Team is replying</option><option value="CLOSED">Closed</option><option value="OPTED_OUT">Said STOP</option>
           </select>
           <select name="reason" aria-label="Reason">
             <option value="">All reasons</option>
-            <option>CUSTOMER_NOT_REACHABLE</option><option>ADDRESS_ISSUE</option><option>COD_NOT_READY</option>
-            <option>CUSTOMER_REFUSED</option><option>FUTURE_DELIVERY_REQUESTED</option>
+            <option value="CUSTOMER_NOT_REACHABLE">Could not reach</option><option value="ADDRESS_ISSUE">Address problem</option><option value="COD_NOT_READY">Cash not ready</option>
+            <option value="CUSTOMER_REFUSED">Refused</option><option value="FUTURE_DELIVERY_REQUESTED">Wants it later</option>
           </select>
           <select name="language" aria-label="Language">
             <option value="">All languages</option>
@@ -41,7 +42,7 @@
         </form>
         <div class="scroll">
           <table>
-            <thead><tr><th>AWB</th><th>Brand</th><th>Reason</th><th>Lang</th><th>State</th><th>Outcome</th></tr></thead>
+            <thead><tr><th>AWB</th><th>Brand</th><th>Reason</th><th>Language</th><th>Status</th><th>Result</th></tr></thead>
             <tbody id="rows"></tbody>
           </table>
         </div>

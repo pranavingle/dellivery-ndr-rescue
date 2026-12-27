@@ -7,6 +7,10 @@ const word = (source) => new RegExp(`(?<![\\p{L}\\p{M}])(?:${source})(?![\\p{L}\
 const any = (...patterns) => (text) => patterns.some((p) => p.test(text));
 
 const isStop = any(
+  /^\W*((please|pls|plz)\s+)?(stop|unsubscribe)(\s+(me|please|pls|plz))?\W*$/i,
+  /\bunsubscribe\b|\bremove\s+my\s+number\b|\bstop\s+(msg|sms|messag)\w*/i,
+  /(मैसेज|संदेश).{0,8}(न|ना)\s*(भेज|कर)/u,
+  /(மெசேஜ்|செய்தி).{0,20}(அனுப்பாத|அனுப்ப வேண்டாம்)/u,
   /^\W*(stop|unsubscribe|stop it|stop all)\W*$/i,
   /\b(stop|quit)\s+(messaging|texting|contacting|sending|these messages|the messages)/i,
   /\b(do ?n'?t|do not|never)\s+(message|text|contact|msg)\b/i,
@@ -44,6 +48,7 @@ const wantsHuman = any(
 );
 
 const wantsPrepaid = any(
+  /\bonline\s+(de|kar|bhar)\w*/i,
   /\b(prepaid|upi|gpay|g ?pay|phone ?pe|paytm|payment link|pay ?link|pay online|online pay\w*|pay now|pay by card|online payment)\b/i,
   /ऑनलाइन|भुगतान|यूपीआई|ஆன்லைன|செலுத்த/u,
 );
@@ -55,10 +60,16 @@ const refusesOrder = (text) => !/\b(do ?n'?t|mat|do not)\s+cancel\b|cancel mat/i
   /\border\b.{0,12}\b(nahi|nahin)\s+(kiya|diya|mangaya)|\bnah?i mangaya\b|\b(nahi|nahin|nhi)\s+chahiye\b|\bwa?pas\b.{0,10}(le|bhej)|\bvapas\b|\brto\b/i,
   /रद्द|कैंसिल|नहीं चाहिए|वापस (ले|भेज)|ऑर्डर नहीं|नहीं मंगाया/u,
   /वापिस|ज़रूरत नहीं|जरूरत नहीं/u,
+  /\bnah?in?\s+(lena|loonga|lunga)\b|नहीं (लेना|लूंगा|लूँगा|लूंगी|लूँगी)/iu,
   /தேவையில்லை|தேவை இல்லை|வேண்டா(?!ம)|வேண்டாம்|ரத்து|திருப்பி|ஆர்டர் (செய்யவில்லை|பண்ணல)/u,
   /\b(vendam|venaam|vendaam)\b/i,
 )(text);
 
+const AGREES = any(
+  /\b(bilkul|pakka|that works|sounds good|works for me)\b/i,
+  /^\W*(yess+|haa+n?|kar\s?(do|dijiye|dijiyega))\b/i,
+  word('ஆமாம்'),
+);
 const isYes = any(
   /^\W*(yes|yeah|yep|yup|ok|okay|sure|correct|confirmed?|right|go ahead|done|perfect)\b/i,
   /\b(haan|han ji|ji haan|sahi hai|theek hai|thik hai|yes|correct|confirm kar\w*)\b/i,
@@ -69,6 +80,7 @@ const isYes = any(
   /^\W*👍/u,
 );
 
+const agrees = (text) => AGREES(text) && !/\b(not|nahi|nahin)\b|नहीं|இல்லை/iu.test(text);
 const isNo = any(
   /^\W*(no|nope|nah|nahi|nahin)\b/i,
   /\b(not correct|incorrect|wrong|sahi nahi|galat hai)\b/i,
@@ -77,25 +89,36 @@ const isNo = any(
 );
 
 function findSlot(text) {
-  if (/\b(morning|subah|subha|savere|kaalai|kalai)\b|सुबह|सवेरे|காலை/iu.test(text)) return 'morning';
-  if (/\b(afternoon|dopahar|dophar|dupahar|noon|madhiyam)\b|दोपहर|மதியம்/iu.test(text)) return 'afternoon';
-  if (/\b(evening|shaam|sham|night|raat|maalai|malai)\b|शाम|रात|सांझ|மாலை|சாயங்காலம்|சாயந்திரம்/iu.test(text)) return 'evening';
+  if (/\b(morning|moring|morng|mrng|subah|subha|savere|kaalai|kalai|kaalaila|kalaila)\b|सुबह|सवेरे|காலை/iu.test(text)) return 'morning';
+  if (/\b(afternoon|dopahar|dopaher|dopehar|dophar|dupahar|noon|madhiyam)\b|दोपहर|மதியம்/iu.test(text)) return 'afternoon';
+  if (/\b(evening|evng|shaam|sham|night|raat|maalai|malai|maalaila)\b|शाम|रात|सांझ|மாலை|சாயங்காலம்|சாயந்திரம்/iu.test(text)) return 'evening';
   const time = text.match(/\b(\d{1,2})(?::\d\d)?\s*(am|pm|baje|बजे|மணி)/iu);
-  if (!time) return null;
-  let hour = Number(time[1]) % 12;
+  const bare = time ? null : text.match(/\bat\s+(\d{1,2})(?::\d\d)?\b(?!\s*(st|nd|rd|th|\/|-))/i);
+  if (!time && !bare) return null;
+  let hour = Number((time || bare)[1]) % 12;
+  const suffix = (time?.[2] || '').toLowerCase();
   // "5 baje" in delivery talk means afternoon/evening unless it is 8-11.
-  if (time[2].toLowerCase() === 'pm' || (time[2].toLowerCase() !== 'am' && hour < 8)) hour += 12;
+  if (suffix === 'pm' || (suffix !== 'am' && hour < 8)) hour += 12;
   if (hour < 12) return 'morning';
   return hour < 16 ? 'afternoon' : 'evening';
 }
 
 const DAY_AFTER = /\bday after( tomorrow)?\b|\bparson?\b|परसों|(நாளை )?மறுநாள்|\b(naalai )?marunaal\b/giu;
-const TOMORROW = [/\b(tomorrow|tmrw|tmr|tommorow|kal|naalai|nalai)\b/i, word('कल'), /நாளை/u];
+const TOMORROW = [/\b(tomm?or+ow|tmrow|2moro|naalaiku|nalaiku)\b/i, /\bday (after|following) today\b|\bnext day\b/i, /\b(tomorrow|tmrw|tmr|tommorow|kal|naalai|nalai)\b/i, word('कल'), /நாளை/u];
 const TODAY = [/\b(today|aaj|inniku|indru)\b/i, word('आज'), /இன்று|இன்னைக்கு/u];
+// "in two days", "do din baad", "दो दिन बाद", "இரண்டு நாள் கழித்து"
+const counted = (n) => new RegExp(
+  `\\b(in|after)\\s+(${n.en})\\s+days?\\b|\\b(${n.hing})\\s+din\\s+(baad|mein|me|ke baad)\\b|(?<![\\p{L}\\p{M}])(${n.hi})\\s+दिन\\s+(बाद|के बाद|में)|(${n.ta})\\s+நாள்\\s+(கழித்து|பிறகு|கழிச்சு)`,
+  'iu',
+);
+const COUNTED = [
+  [2, counted({ en: '2|two', hing: '2|do', hi: '2|दो', ta: '2|இரண்டு|ரெண்டு' })],
+  [3, counted({ en: '3|three', hing: '3|teen', hi: '3|तीन', ta: '3|மூன்று|மூணு' })],
+];
 const WEEKDAYS = [
-  /\b(sunday|ravivaar|itvaar)\b|रविवार|ஞாயிறு/iu, /\b(monday|somvaa?r)\b|सोमवार|திங்கள்/iu,
-  /\b(tuesday|mangalvaa?r)\b|मंगलवार|செவ்வாய்/iu, /\b(wednesday|budhvaa?r)\b|बुधवार|புதன்/iu,
-  /\b(thursday|guruvaa?r)\b|गुरुवार|வியாழன்/iu, /\b(friday|shukravaa?r)\b|शुक्रवार|வெள்ளி/iu,
+  /\b(sunday|ravivaar|itvaar)\b|रविवार|ஞாயிறு/iu, /\b(monday|somvaa?r|mon)\b|सोमवार|திங்கள்/iu,
+  /\b(tuesday|mangalvaa?r|tue|tues)\b|मंगलवार|செவ்வாய்/iu, /\b(wednesday|budhvaa?r|wed)\b|बुधवार|புதன்/iu,
+  /\b(thursday|guruvaa?r|thu|thurs)\b|गुरुवार|வியாழன்/iu, /\b(friday|shukravaa?r|fri)\b|शुक्रवार|வெள்ளி/iu,
   /\b(saturday|shanivaa?r)\b|शनिवार|சனி(க்கிழமை)?/iu,
 ];
 
@@ -104,7 +127,10 @@ function findDate(original, now) {
   // Drop negated days: "kal nahi, parso aana" -> "parso aana".
   const text = original.replace(/(\bnot\s+(today|tomorrow)\b)|((\b(aaj|kal|today|tomorrow)|आज|कल)\s+(nahi|nahin|not|नहीं))/giu, ' ');
   const base = today(now);
+  if (/\bday (after|following) today\b/i.test(text)) return addDays(base, 1);
+  if (/\bday following tomorrow\b/i.test(text)) return addDays(base, 2);
   if (new RegExp(DAY_AFTER.source, 'iu').test(text)) return addDays(base, 2);
+  for (const [days, pattern] of COUNTED) if (pattern.test(text)) return addDays(base, days);
   const rest = text.replace(DAY_AFTER, ' ');
   if (TOMORROW.some((p) => p.test(rest))) return addDays(base, 1);
   if (TODAY.some((p) => p.test(rest))) return base;
@@ -179,7 +205,7 @@ function understand(text, { now = new Date() } = {}) {
     offTopic,
     prepaid: wantsPrepaid(clean),
     rto: refusesOrder(clean),
-    yes: isYes(clean),
+    yes: isYes(clean) || agrees(clean),
     no: isNo(clean),
     date,
     slot: offTopic ? null : findSlot(timeText),

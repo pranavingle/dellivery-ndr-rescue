@@ -10,6 +10,6 @@ module.exports = {
   supabaseUrl: env.SUPABASE_URL || '',
   supabaseKey: env.SUPABASE_KEY || '',
   geminiApiKey: env.GEMINI_API_KEY || '',
-  llmModel: env.LLM_MODEL || 'gemini-flash-latest',
+  llmModel: env.LLM_MODEL || 'gemini-3.5-flash-lite',
   reminderMinutes: Number(env.REMINDER_MINUTES || 30),
 };

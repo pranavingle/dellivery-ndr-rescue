@@ -89,7 +89,13 @@ function createApp({ store = createStore(), service = createService({ store }), 
   // ---- Scheduler: reminders, silent customers, retrying failed writes ----
   app.all('/api/cron/tick', async (req, res) => {
     if (await store.rateTake('tick', 4, 60000)) return res.json({ skipped: true });
-    return res.json(await service.tick());
+    const done = await service.tick();
+    if (settings.tmsApiKey) {
+      // A TMS outage must not stop reminders from being reported.
+      done.polled = await service.pollRecent({ apiKey: settings.tmsApiKey })
+        .catch((error) => { log('poll.failed', { reason: error.message }); return null; });
+    }
+    return res.json(done);
   });
 
   // ---- Ops console (password protected) ----

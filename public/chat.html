@@ -9,8 +9,15 @@
 <body>
   <div class="phone">
     <header><h1 id="title">Delivery chat</h1><a href="index.html">New demo</a></header>
+    <div class="voicebar">
+      <label id="speakBox" hidden><input type="checkbox" id="speak"> Read replies aloud</label>
+      <label id="micBox" hidden>I will speak in
+        <select id="micLang"><option value="en-IN">English / Hinglish</option><option value="hi-IN">Hindi</option><option value="ta-IN">Tamil</option></select>
+      </label>
+    </div>
     <div id="log" class="log" role="log" aria-live="polite"></div>
     <form id="composer" class="composer">
+      <button type="button" id="mic" class="plain" aria-label="Speak your message" hidden>&#127908;</button>
       <input id="text" autocomplete="off" maxlength="1000" placeholder="Type a message" aria-label="Message" required>
       <button>Send</button>
     </form>

@@ -38,7 +38,7 @@ Guardrails: double-booked re-attempts = 0, messages after STOP = 0, promises of 
 
 ## Non-scope (and why)
 - **Real WhatsApp Business API**: template approval takes longer than the placement; the web chat uses the same message flow.
-- **Voice calls**: telephony setup and speech recognition in four languages is its own project.
+- **Phone calls**: telephony setup and speech recognition in four languages is its own project. The web chat offers browser voice only.
 - **Payment collection**: the TMS already sends the link.
 - **Discounts or negotiation**: forbidden by the client.
 - **Predicting which orders will fail**: needs outcome data we do not have yet.

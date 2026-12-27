@@ -1,6 +1,36 @@
 # Dellivery NDR Rescue
 
-An agent that reaches customers after a failed cash-on-delivery attempt, fixes the problem over chat in their language, and writes the result back to the TMS.
+**In one line:** when a parcel cannot be delivered, this chats with the customer in their own language, fixes the problem, and tells the courier.
+
+**Live:** https://dellivery-ndr-rescue-lemon-two.vercel.app · [ops console](https://dellivery-ndr-rescue-lemon-two.vercel.app/ops.html) (password shared with the submission)
+
+## In plain words
+1. A courier cannot deliver. The reason appears in the courier's system (the **TMS**).
+2. The customer gets a chat: "When should we try again?"
+3. They answer in English, Hinglish, Hindi or Tamil.
+4. We read it back ("Tue, 29 Dec, evening, yes?") and only then update the courier.
+5. The desk team watches every chat and can reply themselves.
+
+Words used here: **NDR** = a failed delivery report. **RTO** = the parcel is sent back to the seller. **COD** = cash on delivery. **AWB** = tracking number.
+
+## Try it in two minutes
+1. Open the live link and press **Start chat**.
+2. Type `kal subah bhej do`, then `haan`.
+3. Open the ops console to see the chat, its timeline and the courier record.
+
+## Requirements and where to see them
+| Requirement | Where |
+|---|---|
+| M1 Discovery note | [docs/discovery.md](docs/discovery.md) |
+| M2 TMS client: retries, rate limit, pages, no double writes | `src/tms/client.js` |
+| M3 Conversation, confirmation, one reminder, polite close | `src/agent/`, `db/schedule.sql` |
+| M4 Write-back and per-shipment timeline | ops console → click a shipment |
+| M5 Ops console: filters, chat, takeover, numbers | `/ops.html` |
+| M6 Safety: masked personal data, no promises, STOP | `src/safety/pii.js`, `src/agent/replies.js` |
+| G1 Eval harness and cost per rescue | `npm run eval`, console |
+| G2 Per-brand settings | ops console → Brand settings |
+| Bonus: pincode check, Hindi and Tamil script replies | address flow |
+| Bonus (partial): voice | the chat can take speech and read replies aloud in supported browsers. It is **not** a phone call |
 
 ```
 TMS (webhook + polling) → orchestrator → web chat → TMS write-back → ops console
@@ -55,7 +85,7 @@ public/                   demo, chat and ops pages
 1. Run `db/schema.sql` on a Postgres database, then store the SHA-256 of `APP_SECRET` in `ndr_secret`.
 2. Import the repo into Vercel and set the variables from `.env.example`.
 3. Register the webhook: `POST /v1/webhooks` `{"url":"https://<app>/api/webhooks/tms"}`.
-4. Call `/api/cron/tick` every few minutes (reminders and retries).
+4. Run `db/schedule.sql` so `/api/cron/tick` is called every 5 minutes (reminders, retries, new failures).
 
 ## Eval results and their limits
 - 300 sample conversations: 300/300 outcomes correct, also with lost write responses. The rules were written while reading these samples, so this measures coverage, **not** accuracy on new customers.
@@ -66,7 +96,10 @@ public/                   demo, chat and ops pages
 The console computes `(conversations × ₹0.15 messaging + AI tokens × ₹25 per million) ÷ rescued`. Both prices are assumptions, not quotes; replace them with contracted rates. At these rates, with 60% rescued, it is about ₹0.25, well under Ritu's ₹10.
 
 ## Known limitations
-- Web chat stands in for WhatsApp; no voice calls.
+- Web chat stands in for WhatsApp; no phone calls. Browser voice depends on the browser and has not been tested with a microphone.
+- Reminders go out 30 minutes after silence, checked every 5 minutes.
+- Automatic polling picks up failures from the last hour; older ones are started with **Poll TMS** in the console.
+- The AI fallback is on a free tier, where Google may use inputs to improve products. Text is masked first; a real rollout should use the paid tier.
 - One open decision per conversation; a message with two requests books one and needs a second turn.
 - Rules can miss spelling variants and dialects; after three misses a person takes over.
 - The console lists the latest 500 conversations.

@@ -8,7 +8,18 @@
 </head>
 <body>
   <header><h1>Dellivery NDR Rescue</h1><a href="ops.html">Ops console</a></header>
-  <main class="card narrow">
+  <main>
+  <section class="card narrow">
+    <h2>What this does</h2>
+    <p>A parcel could not be delivered. Instead of waiting for a phone call, the customer gets a chat and fixes it in a minute, in their own language.</p>
+    <ol class="steps">
+      <li><b>Delivery fails.</b> The courier system (TMS) reports it.</li>
+      <li><b>We ask the customer.</b> A new day, a corrected address, pay online, or cancel.</li>
+      <li><b>We confirm, then update the courier.</b> Nothing changes until the customer says yes.</li>
+      <li><b>The team watches.</b> They see every chat and can take over in the <a href="ops.html">ops console</a>.</li>
+    </ol>
+  </section>
+  <section class="card narrow">
     <h2>Try it as a customer</h2>
     <p>This creates a new failed delivery in the TMS sandbox and opens the chat the customer would see.</p>
     <form id="demo" class="row">
@@ -32,6 +43,8 @@
     </form>
     <p id="status" class="muted" role="status"></p>
     <p class="muted">You can reply in English, Hinglish, Hindi or Tamil whatever you pick here.</p>
+    <p class="muted">Try saying: "tomorrow evening", "kal subah bhej do", "पता गलत है", "பணம் ஆன்லைனில் செலுத்தலாமா?" or "STOP".</p>
+  </section>
   </main>
   <script src="demo.js"></script>
 </body>

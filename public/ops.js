@@ -1,4 +1,14 @@
 const $ = (id) => document.getElementById(id);
+const WORDS = {
+  CUSTOMER_NOT_REACHABLE: 'Could not reach', ADDRESS_ISSUE: 'Address problem', COD_NOT_READY: 'Cash not ready',
+  CUSTOMER_REFUSED: 'Refused', FUTURE_DELIVERY_REQUESTED: 'Wants it later',
+  OPEN: 'Waiting for customer', CONFIRMING: 'Waiting for yes', RESOLVED: 'Done', HANDOFF: 'Needs a person',
+  HUMAN: 'Team is replying', CLOSED: 'Closed', OPTED_OUT: 'Said STOP',
+  reattempt: 'New delivery day', address: 'Address fixed', prepaid: 'Paying online', rto: 'Return',
+  opt_out: 'Opted out', no_reply: 'No reply', abuse: 'Abusive, closed',
+  en: 'English', hinglish: 'Hinglish', hi: 'Hindi', ta: 'Tamil',
+};
+const plain = (code) => WORDS[code] || code;
 let password = sessionStorage.getItem('ops_password') || '';
 let selected = null;
 
@@ -23,9 +33,9 @@ const el = (tag, text, className) => {
 async function loadMetrics() {
   const m = await api('/metrics');
   const cards = [
-    ['Contacted', m.contacted], ['Replied', m.replied], ['Resolved', m.resolved],
-    ['Rescued', `${m.rescued} (${m.rescuedPercent}%)`], ['Median time to resolve', `${m.medianMinutesToResolve} min`],
-    ['Cost per rescue', `₹${m.costPerRescueInr}`],
+    ['Customers messaged', m.contacted], ['Replied', m.replied], ['Finished', m.resolved],
+    ['Deliveries saved', `${m.rescued} (${m.rescuedPercent}%)`], ['Typical time to finish', `${m.medianMinutesToResolve} min`],
+    ['Cost per saved delivery', `₹${m.costPerRescueInr}`],
   ];
   $('metrics').replaceChildren(...cards.map(([label, value]) => {
     const card = el('div', '', 'card metric');
@@ -42,8 +52,8 @@ async function loadList() {
     row.tabIndex = 0;
     if (c.id === selected) row.className = 'selected';
     const state = el('td');
-    state.append(el('span', c.state, `badge ${c.state}`));
-    row.append(el('td', c.awb), el('td', c.brand), el('td', c.reason.replaceAll('_', ' ').toLowerCase()), el('td', c.language), state, el('td', c.outcome || '-'));
+    state.append(el('span', plain(c.state), `badge ${c.state}`));
+    row.append(el('td', c.awb), el('td', c.brand), el('td', plain(c.reason)), el('td', plain(c.language)), state, el('td', c.outcome ? plain(c.outcome) : '-'));
     const open = () => { selected = c.id; $('dShipment').textContent = ''; refresh(); };
     row.addEventListener('click', open);
     row.addEventListener('keydown', (e) => { if (e.key === 'Enter') open(); });
@@ -57,7 +67,7 @@ async function loadDetail() {
   const c = await api(`/conversations/${selected}`);
   $('detail').hidden = false;
   $('dTitle').textContent = `${c.awb} - ${c.brand}`;
-  $('dMeta').textContent = `${c.customerName}, phone ${c.phoneMasked}, ${c.city} | ${c.state} | COD ₹${c.amount}`;
+  $('dMeta').textContent = `${c.customerName}, phone ${c.phoneMasked}, ${c.city} | ${plain(c.state)} | COD ₹${c.amount}`;
   $('dChat').replaceChildren(...c.messages.map((m) => el('div', m.text, `bubble ${m.from}`)));
   $('dChat').scrollTop = $('dChat').scrollHeight;
   $('dTimeline').replaceChildren(...c.timeline.map((t) => el('li', `${new Date(t.at).toLocaleString()} - ${t.type} ${t.detail}`)));

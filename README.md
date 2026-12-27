@@ -13,6 +13,14 @@
 
 Words used here: **NDR** = a failed delivery report. **RTO** = the parcel is sent back to the seller. **COD** = cash on delivery. **AWB** = tracking number.
 
+## Screenshots (live site, 27 December, test data)
+
+| Customer chat: a discount refused, then a day confirmed | Ops view: the confirmation and the courier write | Ops console, filtered to "Done" |
+|---|---|---|
+| ![Customer chat](docs/screenshots/customer-chat.jpg) | ![Timeline with the TMS write](docs/screenshots/confirmation-timeline.jpg) | ![Ops console](docs/screenshots/ops-console.jpg) |
+
+The console numbers come from test chats, not real customers.
+
 ## Try it in two minutes
 1. Open the live link and press **Start chat**.
 2. Type `kal subah bhej do`, then `haan`.

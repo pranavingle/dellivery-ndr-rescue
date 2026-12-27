@@ -4,7 +4,7 @@ const crypto = require('node:crypto');
 const express = require('express');
 const config = require('./config');
 const { createStore } = require('./store');
-const { createService, HttpError } = require('./service');
+const { createService, HttpError, DEMO_CUSTOMER } = require('./service');
 const { getBrandConfig, cleanConfig } = require('./brands');
 const { log, sha256 } = require('./safety/pii');
 
@@ -69,7 +69,7 @@ function createApp({ store = createStore(), service = createService({ store }), 
     const ndr = await service.tmsFor(apiKey).createSandboxNdr({
       reason_code: reasons.includes(reason) ? reason : reasons[0],
       language: ['en', 'hi', 'ta'].includes(language) ? language : 'en',
-      customer_name: 'Demo Customer',
+      customer_name: DEMO_CUSTOMER,
     });
     // The sandbox reuses one phone number; give each demo its own so one STOP does not block the rest.
     ndr.customer.phone = `9${String(crypto.randomInt(1e9)).padStart(9, '0')}`;

@@ -14,6 +14,9 @@ class HttpError extends Error {
   }
 }
 
+// Customer name of the NDRs made by the public demo page. The demo starts its own chat.
+const DEMO_CUSTOMER = 'Demo Customer';
+
 const RESCUED = ['reattempt', 'address', 'prepaid'];
 // Assumed prices, shown in the console so finance can change them.
 const COST = { messagePerConversationInr: 0.15, llmPerMillionTokensInr: 60 };
@@ -109,6 +112,8 @@ function createService({ store, fetchImpl = fetch, llm, now = () => new Date(), 
 
   // Start only if this NDR has no conversation yet (webhook and polling can both see it).
   async function startOnce({ ndr, apiKey, source }) {
+    // The webhook can arrive while the demo is still saving its chat, so never start a second one.
+    if (ndr.customer.name === DEMO_CUSTOMER) return null;
     const key = `ndr:${tenantOf(apiKey)}:${ndr.ndr_id}`;
     if (!(await store.lock(key, 60000))) return null;
     try {
@@ -271,4 +276,4 @@ function createService({ store, fetchImpl = fetch, llm, now = () => new Date(), 
   };
 }
 
-module.exports = { createService, HttpError };
+module.exports = { createService, HttpError, DEMO_CUSTOMER };

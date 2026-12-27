@@ -81,8 +81,8 @@ One document table plus three small helper tables ([db/schema.sql](db/schema.sql
 - The agent has no reply that offers refunds or discounts, and ops messages that promise them are blocked.
 
 ## Known gaps
-- On the public demo page, the webhook can open a second chat for the same new NDR, a moment after the demo chat.
+- The webhook and polling skip NDRs named `Demo Customer`, because the public demo page starts those chats itself.
 - Locks are per conversation, not per AWB, so two chats for one parcel could both write.
 
 ## Next steps
-Fix the demo and webhook overlap, lock writes per AWB, move to the WhatsApp Business API, and measure accuracy on real pilot messages.
+Lock writes per AWB, move to the WhatsApp Business API, and measure accuracy on real pilot messages.

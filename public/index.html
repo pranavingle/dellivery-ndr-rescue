@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dellivery NDR Rescue</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header><h1>Dellivery NDR Rescue</h1><a href="ops.html">Ops console</a></header>
+  <main class="card narrow">
+    <h2>Try it as a customer</h2>
+    <p>This creates a new failed delivery in the TMS sandbox and opens the chat the customer would see.</p>
+    <form id="demo" class="row">
+      <label>Failure
+        <select name="reason">
+          <option value="CUSTOMER_NOT_REACHABLE">Customer not reachable</option>
+          <option value="ADDRESS_ISSUE">Address issue</option>
+          <option value="COD_NOT_READY">Cash not ready</option>
+          <option value="CUSTOMER_REFUSED">Customer refused</option>
+          <option value="FUTURE_DELIVERY_REQUESTED">Asked for later delivery</option>
+        </select>
+      </label>
+      <label>Language
+        <select name="language">
+          <option value="en">English</option>
+          <option value="hi">Hindi</option>
+          <option value="ta">Tamil</option>
+        </select>
+      </label>
+      <button>Start chat</button>
+    </form>
+    <p id="status" class="muted" role="status"></p>
+    <p class="muted">You can reply in English, Hinglish, Hindi or Tamil whatever you pick here.</p>
+  </main>
+  <script src="demo.js"></script>
+</body>
+</html>

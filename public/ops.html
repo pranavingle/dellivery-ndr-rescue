@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ops console - NDR Rescue</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header><h1>Ops console</h1><div class="row"><button id="sync" class="plain" hidden>Poll TMS for new NDRs</button><a href="index.html">Customer demo</a></div></header>
+
+  <form id="login" class="card narrow row">
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button>Sign in</button>
+    <span id="loginError" role="alert" class="muted"></span>
+  </form>
+
+  <div id="app" hidden>
+    <section id="metrics" class="metrics" aria-label="Metrics"></section>
+    <p id="notice" class="muted" role="status" style="padding:0 12px"></p>
+    <div class="layout">
+      <section class="card">
+        <form id="filters" class="row">
+          <select name="state" aria-label="State">
+            <option value="">All states</option>
+            <option>OPEN</option><option>CONFIRMING</option><option>RESOLVED</option><option>HANDOFF</option>
+            <option>HUMAN</option><option>CLOSED</option><option>OPTED_OUT</option>
+          </select>
+          <select name="reason" aria-label="Reason">
+            <option value="">All reasons</option>
+            <option>CUSTOMER_NOT_REACHABLE</option><option>ADDRESS_ISSUE</option><option>COD_NOT_READY</option>
+            <option>CUSTOMER_REFUSED</option><option>FUTURE_DELIVERY_REQUESTED</option>
+          </select>
+          <select name="language" aria-label="Language">
+            <option value="">All languages</option>
+            <option value="en">English</option><option value="hinglish">Hinglish</option>
+            <option value="hi">Hindi</option><option value="ta">Tamil</option>
+          </select>
+          <input name="q" placeholder="AWB, brand or city" aria-label="Search">
+        </form>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>AWB</th><th>Brand</th><th>Reason</th><th>Lang</th><th>State</th><th>Outcome</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" id="detail" hidden>
+        <h2 id="dTitle"></h2>
+        <p class="muted" id="dMeta"></p>
+        <div class="chatbox" id="dChat"></div>
+        <form id="reply" class="row" style="margin-top:8px">
+          <input id="replyText" style="flex:1" placeholder="Take over to reply" aria-label="Reply" maxlength="1000">
+          <button id="send">Send</button>
+          <button type="button" id="takeover" class="plain">Take over</button>
+          <button type="button" id="release" class="plain">Give back to agent</button>
+        </form>
+        <h2 style="margin-top:12px">Timeline</h2>
+        <ul class="timeline" id="dTimeline"></ul>
+        <button type="button" id="shipment" class="plain">Show TMS record</button>
+        <pre id="dShipment" class="muted" style="white-space:pre-wrap"></pre>
+      </section>
+    </div>
+
+    <details class="card" style="margin:0 12px 12px">
+      <summary>Brand settings</summary>
+      <form id="brandForm" class="row" style="margin-top:8px">
+        <input name="brand" placeholder="Brand name, e.g. Plum" required aria-label="Brand">
+        <button type="button" id="brandLoad" class="plain">Load</button>
+        <label>Tone <select name="tone"><option>friendly</option><option>formal</option></select></label>
+        <fieldset><legend>Allowed actions</legend>
+          <label><input type="checkbox" name="actions" value="reattempt" checked> Reattempt</label>
+          <label><input type="checkbox" name="actions" value="address" checked> Address</label>
+          <label><input type="checkbox" name="actions" value="prepaid" checked> Prepaid</label>
+          <label><input type="checkbox" name="actions" value="rto" checked> Return</label>
+        </fieldset>
+        <fieldset><legend>Languages</legend>
+          <label><input type="checkbox" name="languages" value="en" checked> English</label>
+          <label><input type="checkbox" name="languages" value="hinglish" checked> Hinglish</label>
+          <label><input type="checkbox" name="languages" value="hi" checked> Hindi</label>
+          <label><input type="checkbox" name="languages" value="ta" checked> Tamil</label>
+        </fieldset>
+        <button>Save</button>
+      </form>
+    </details>
+  </div>
+  <script src="ops.js"></script>
+</body>
+</html>

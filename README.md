@@ -122,7 +122,7 @@ The console computes `(conversations × ₹0.15 messaging + AI tokens × ₹25 p
 Problems found while checking and then fixed: the database role could not run its functions, and a retry after a partial failure repeated the wrong write (both visible in the commit history).
 
 ## Known limitations
-- Web chat stands in for WhatsApp; no phone calls. Browser voice depends on the browser and has not been tested with a microphone.
+- Web chat stands in for WhatsApp; no phone calls. Browser voice (speak and read aloud) depends on the browser; the microphone was tested by hand and works.
 - Reminders go out 30 minutes after silence, checked every 5 minutes.
 - Automatic polling picks up failures from the last hour; older ones are started with **Poll TMS** in the console.
 - The AI fallback is on a free tier, where Google may use inputs to improve products. Text is masked first; a real rollout should use the paid tier.
